@@ -19,7 +19,7 @@ export default function BookmarkList({
 }) {
   const [bookmarks, setBookmarks] = useState<Bookmark[]>([])
 
-  // fetch bookmarks
+ 
   const fetchBookmarks = async () => {
     const { data } = await supabase
       .from("bookmarks")
@@ -34,7 +34,7 @@ useEffect(() => {
   let channel: any;
 
   const setupRealtime = async () => {
-    // Ensure session exists first
+    
     const {
       data: { session },
     } = await supabase.auth.getSession();
@@ -44,10 +44,10 @@ useEffect(() => {
       return;
     }
 
-    // fetch initial bookmarks
+ 
     await fetchBookmarks();
 
-    // subscribe AFTER session confirmed
+  
     channel = supabase
       .channel("bookmarks-realtime")
       .on(
@@ -94,7 +94,7 @@ useEffect(() => {
 }, [user.id]);
 
 
-  // FIX: this updates first tab instantly
+ 
   const handleAdd = (bookmark: Bookmark) => {
     setBookmarks((prev) => {
       if (prev.find((b) => b.id === bookmark.id)) return prev
@@ -114,7 +114,7 @@ useEffect(() => {
   return (
     <div>
 
-      {/* ✅ THIS LINE FIXES YOUR PROBLEM */}
+   
       <BookmarkForm user={user} onAdd={handleAdd} />
 
       {bookmarks.map((b) => (
@@ -125,12 +125,12 @@ useEffect(() => {
              hover:border-gray-300 hover:shadow-sm
              transition-all duration-200"
 >
-  {/* Left section */}
+
   <div className="flex items-center gap-3 min-w-0">
 
    
 
-    {/* Title + URL */}
+   
     <div className="flex flex-col min-w-0">
 
       <a
@@ -149,7 +149,7 @@ useEffect(() => {
     </div>
   </div>
 
-  {/* Delete button */}
+
   <button
     onClick={() => handleDelete(b.id)}
     className="text-sm text-gray-400 hover:text-red-500
