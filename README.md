@@ -1,36 +1,95 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Smart Bookmark App
 
-## Getting Started
+Live Demo: https://smart-bookmark-snowy.vercel.app/
+GitHub Repo: https://github.com/albin8800/smart-bookmark  
 
-First, run the development server:
+---
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Overview
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+This is a Smart Bookmark Manager built using Next.js App Router, Supabase, and Tailwind CSS.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Users can sign in with Google, add bookmarks, delete bookmarks, and see updates in real-time across multiple tabs.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Each user's bookmarks are private and secured using Supabase Row Level Security.
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- Next.js (App Router)
+- Supabase
+  - Authentication (Google OAuth)
+  - PostgreSQL Database
+  - Realtime subscriptions
+- Tailwind CSS
+- Vercel (Deployment)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## Features
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Google OAuth login (no email/password)
+- Add bookmarks (title + URL)
+- Delete bookmarks
+- Private bookmarks per user
+- Real-time updates across multiple tabs
+- Secure database using Row Level Security
+- Fully deployed and production-ready
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## Database Schema
+
+Table: bookmarks
+
+- id (uuid, primary key)
+- user_id (uuid, references auth.users)
+- title (text)
+- url (text)
+- created_at (timestamp)
+
+---
+
+## Security (Row Level Security)
+
+Policies ensure users can only access their own bookmarks:
+
+- SELECT: auth.uid() = user_id
+- INSERT: auth.uid() = user_id
+- DELETE: auth.uid() = user_id
+
+---
+
+## Realtime Implementation
+
+Supabase Realtime subscriptions are used to listen for INSERT and DELETE events.
+
+This allows bookmarks to appear instantly across multiple tabs without refreshing the page.
+
+---
+
+## Problems Faced and Solutions
+
+### Problem: Realtime INSERT events not appearing across tabs
+
+Cause:
+Supabase Realtime requires authenticated session and proper RLS policies.
+
+Solution:
+- Ensured browser client uses authenticated session
+- Configured correct Row Level Security policies
+- Used optimistic UI updates for same-tab updates
+- Subscribed to postgres_changes events properly
+
+---
+
+### Problem: Logout redirect error on production
+
+Cause:
+Incorrect redirect handling in logout route.
+
+Solution:
+Implemented proper Supabase signOut and Next.js redirect handling.
+
+
